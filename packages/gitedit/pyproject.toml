@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gitedit-cli"
+version = "0.1.0"
+description = "Review and safely edit local or global Git configuration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "The Edit Series contributors" }]
+dependencies = []
+classifiers = [
+  "Environment :: Console",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.scripts]
+gitedit = "gitedit_cli.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/cenzwong/the-edit-series/tree/main/packages/gitedit"
+Repository = "https://github.com/cenzwong/the-edit-series"
+Issues = "https://github.com/cenzwong/the-edit-series/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gitedit_cli"]

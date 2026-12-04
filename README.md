@@ -13,12 +13,12 @@ The Edit Series is a collection of independent, local-first utilities for safely
 | [EnvEdit](packages/envedit/README.md) | Implemented, unpublished | Inspect and safely edit exported environment variables in the current shell. |
 | [HostEdit](packages/hostedit/README.md) | Implemented, unpublished | Safely inspect and edit hosts file entries. |
 | [SSHEdit](packages/sshedit/README.md) | Implemented, unpublished | Safely inspect and edit OpenSSH client host configuration. |
-| [AliasEdit](packages/aliasedit/README.md) | Planned | Manage Bash and Zsh aliases. |
-| [CronEdit](packages/cronedit/README.md) | Planned | Review and edit user crontab entries. |
-| [GitEdit](packages/gitedit/README.md) | Planned | Manage Git configuration by local or global scope. |
+| [AliasEdit](packages/aliasedit/README.md) | In development | Manage Bash and Zsh aliases. |
+| [CronEdit](packages/cronedit/README.md) | In development | Review and edit the current Linux user's crontab. |
+| [GitEdit](packages/gitedit/README.md) | In development | Review and edit Git configuration by local or global scope. |
 | [ConfigEdit](packages/configedit/README.md) | Exploratory | Explore safe editing of structured configuration. |
 
-PathEdit, EnvEdit, HostEdit, and SSHEdit are implemented as independent workspace packages. PathEdit is published; EnvEdit, HostEdit, and SSHEdit are not yet published. Other project directories remain documentation placeholders, not packages.
+PathEdit, EnvEdit, HostEdit, and SSHEdit are implemented as independent workspace packages. AliasEdit, CronEdit, and GitEdit are in development as independent packages. PathEdit is published; EnvEdit, HostEdit, SSHEdit, AliasEdit, CronEdit, and GitEdit are not yet published. Other project directories remain documentation placeholders, not packages.
 
 ## Install PathEdit
 
@@ -57,6 +57,9 @@ uv build --package pathedit --no-sources --out-dir dist/pathedit
 uv build --package envedit-cli --no-sources --out-dir dist/envedit
 uv build --package hostedit-cli --no-sources --out-dir dist/hostedit
 uv build --package sshedit-cli --no-sources --out-dir dist/sshedit
+uv build --package aliasedit-cli --no-sources --out-dir dist/aliasedit
+uv build --package cronedit-cli --no-sources --out-dir dist/cronedit
+uv build --package gitedit-cli --no-sources --out-dir dist/gitedit
 ```
 
 See [contributing](CONTRIBUTING.md), [project context](PROJECT.md), [design principles](docs/design-principles.md), [architecture](docs/architecture.md), and [package lifecycle](docs/package-lifecycle.md).

@@ -1,19 +1,44 @@
 # GitEdit
 
-**Your Git configuration, under your control.**
+GitEdit is a small, local-first editor for Git's native configuration. It inspects and edits one explicit scope at a time:
 
-Status: Planned — documentation placeholder only. Not installable.
+- `local` edits the repository's shared `.git/config`.
+- `global` edits Git's selected global file: `GIT_CONFIG_GLOBAL`, `~/.gitconfig`, or `$XDG_CONFIG_HOME/git/config` when that is the file Git selects.
 
-Part of [The Edit Series](../../README.md).
+```bash
+uv tool install "git+https://github.com/cenzwong/the-edit-series.git#subdirectory=packages/gitedit"
+gitedit list --scope global
+gitedit edit --scope global
+gitedit list --scope local --json
+```
 
-## Purpose
+GitEdit supports Linux and macOS, Python 3.11+, and the Git executable. It has no Python runtime dependencies. GitEdit follows the global file Git selects in the current environment; an explicit `GIT_CONFIG_GLOBAL` selects the global target.
 
-Inspect and safely edit native Git configuration.
+## Editing behavior
 
-## Proposed scope
+GitEdit uses Git itself to parse and update config files. It shows effective settings and their origins, then permits changes only to unique, single-line settings written directly in the selected target file. Included settings, duplicate or multivalue settings, include directives, and values containing control characters are read-only. Git values are literal data: GitEdit does not run shell commands, aliases, helpers, editors, or hooks.
 
-- Make local and global configuration scope visible.
-- Preserve Git's native semantics, includes, and unrelated values.
-- Preview changes and use Git's configuration interfaces where suitable.
+Credential protection uses key and URL heuristics. Common credential, password, token, secret, API key, authorization, cookie, and credential-helper settings are masked and read-only. Recognized credential values are also masked in the review diff. This is a heuristic; avoid placing secrets in arbitrary, unrecognized Git config keys.
 
-Proposed command: `gitedit`. The distribution name is not verified. Implementation and supported platforms are undecided. Do not install this placeholder.
+Each edit is staged in a private same-directory file, previewed as a complete diff, and saved only after confirmation. GitEdit checks that the selected target has not changed before replacing it. It refuses symlinks, hard-linked config files, targets not owned by the invoking user, and write targets in shared or foreign-owned directories. System, command-scope, and worktree config are outside its editing scope.
+
+## Commands
+
+```text
+gitedit list --scope {local,global} [--search TEXT] [--json]
+gitedit edit --scope {local,global}
+```
+
+Run `gitedit --help` for command help. GitEdit does not publish packages or alter Git's publisher settings.
+
+## Development
+
+From the repository root:
+
+```bash
+uv sync --all-packages --group dev
+uv run --all-packages pytest packages/gitedit/tests
+uv run ruff check packages/gitedit
+```
+
+Tests use temporary repositories, isolated home directories, and temporary config files. They do not inspect or write the maintainer's Git configuration.

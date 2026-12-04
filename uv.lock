@@ -4,12 +4,20 @@ requires-python = ">=3.11"
 
 [manifest]
 members = [
+    "aliasedit-cli",
+    "cronedit-cli",
     "envedit-cli",
+    "gitedit-cli",
     "hostedit-cli",
     "pathedit",
     "sshedit-cli",
     "the-edit-series",
 ]
+
+[[package]]
+name = "aliasedit-cli"
+version = "0.1.0"
+source = { editable = "packages/aliasedit" }
 
 [[package]]
 name = "colorama"
@@ -21,9 +29,19 @@ wheels = [
 ]
 
 [[package]]
+name = "cronedit-cli"
+version = "0.1.0"
+source = { editable = "packages/cronedit" }
+
+[[package]]
 name = "envedit-cli"
 version = "0.1.0"
 source = { editable = "packages/envedit" }
+
+[[package]]
+name = "gitedit-cli"
+version = "0.1.0"
+source = { editable = "packages/gitedit" }
 
 [[package]]
 name = "hostedit-cli"

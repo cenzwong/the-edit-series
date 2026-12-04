@@ -14,6 +14,9 @@ members = [
   "packages/envedit",
   "packages/hostedit",
   "packages/sshedit",
+  "packages/aliasedit",
+  "packages/cronedit",
+  "packages/gitedit",
 ]
 
 [dependency-groups]
@@ -25,6 +28,9 @@ testpaths = [
   "packages/envedit/tests",
   "packages/hostedit/tests",
   "packages/sshedit/tests",
+  "packages/aliasedit/tests",
+  "packages/cronedit/tests",
+  "packages/gitedit/tests",
 ]
 
 [tool.ruff]
@@ -35,6 +41,9 @@ src = [
   "packages/envedit/src",
   "packages/hostedit/src",
   "packages/sshedit/src",
+  "packages/aliasedit/src",
+  "packages/cronedit/src",
+  "packages/gitedit/src",
 ]
 
 [tool.ruff.lint]

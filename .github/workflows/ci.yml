@@ -29,6 +29,12 @@ jobs:
       - run: uv build --package hostedit-cli --sdist --no-sources --out-dir dist/hostedit-sdist
       - run: uv build --package sshedit-cli --no-sources --out-dir dist/sshedit
       - run: uv build --package sshedit-cli --sdist --no-sources --out-dir dist/sshedit-sdist
+      - run: uv build --package aliasedit-cli --no-sources --out-dir dist/aliasedit
+      - run: uv build --package aliasedit-cli --sdist --no-sources --out-dir dist/aliasedit-sdist
+      - run: uv build --package cronedit-cli --no-sources --out-dir dist/cronedit
+      - run: uv build --package cronedit-cli --sdist --no-sources --out-dir dist/cronedit-sdist
+      - run: uv build --package gitedit-cli --no-sources --out-dir dist/gitedit
+      - run: uv build --package gitedit-cli --sdist --no-sources --out-dir dist/gitedit-sdist
       - name: Install and smoke-test wheel outside workspace
         run: |
           export UV_TOOL_DIR="${{ runner.temp }}/wheel-tools"
@@ -103,3 +109,55 @@ jobs:
           echo "${{ runner.temp }}/sshedit-sdist-bin" >> "$GITHUB_PATH"
           uv tool install --from dist/sshedit-sdist/*.tar.gz sshedit-cli
           sshedit --help
+      - name: Install and smoke-test AliasEdit wheel outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/aliasedit-wheel-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/aliasedit-wheel-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/aliasedit-wheel-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/aliasedit/*.whl aliasedit-cli
+          aliasedit --help
+          env -i PATH="$PATH" HOME="$HOME" SHELL=/bin/bash \
+            ALIASEDIT_SHELL_INTEGRATION=bash \
+            ALIASEDIT_RC_FILE="${{ runner.temp }}/aliasedit-smoke-bashrc" \
+            aliasedit list --scope config --json
+      - name: Install and smoke-test AliasEdit sdist outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/aliasedit-sdist-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/aliasedit-sdist-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/aliasedit-sdist-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/aliasedit-sdist/*.tar.gz aliasedit-cli
+          aliasedit --help
+      - name: Install and smoke-test CronEdit wheel outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/cronedit-wheel-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/cronedit-wheel-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/cronedit-wheel-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/cronedit/*.whl cronedit-cli
+          cronedit --help
+      - name: Install and smoke-test CronEdit sdist outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/cronedit-sdist-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/cronedit-sdist-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/cronedit-sdist-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/cronedit-sdist/*.tar.gz cronedit-cli
+          cronedit --help
+      - name: Install and smoke-test GitEdit wheel outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/gitedit-wheel-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/gitedit-wheel-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/gitedit-wheel-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/gitedit/*.whl gitedit-cli
+          gitedit --help
+      - name: Install and smoke-test GitEdit sdist outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/gitedit-sdist-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/gitedit-sdist-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/gitedit-sdist-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/gitedit-sdist/*.tar.gz gitedit-cli
+          gitedit --help
