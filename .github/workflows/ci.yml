@@ -27,6 +27,8 @@ jobs:
       - run: uv build --package envedit-cli --sdist --no-sources --out-dir dist/envedit-sdist
       - run: uv build --package hostedit-cli --no-sources --out-dir dist/hostedit
       - run: uv build --package hostedit-cli --sdist --no-sources --out-dir dist/hostedit-sdist
+      - run: uv build --package sshedit-cli --no-sources --out-dir dist/sshedit
+      - run: uv build --package sshedit-cli --sdist --no-sources --out-dir dist/sshedit-sdist
       - name: Install and smoke-test wheel outside workspace
         run: |
           export UV_TOOL_DIR="${{ runner.temp }}/wheel-tools"
@@ -85,3 +87,19 @@ jobs:
           fixture="${{ runner.temp }}/hostedit-sdist-hosts"
           printf '127.0.0.1 localhost\n' > "$fixture"
           hostedit --file "$fixture" list --json
+      - name: Install and smoke-test SSHEdit wheel outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/sshedit-wheel-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/sshedit-wheel-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/sshedit-wheel-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/sshedit/*.whl sshedit-cli
+          sshedit --help
+      - name: Install and smoke-test SSHEdit sdist outside workspace
+        run: |
+          export UV_TOOL_DIR="${{ runner.temp }}/sshedit-sdist-tools"
+          export UV_TOOL_BIN_DIR="${{ runner.temp }}/sshedit-sdist-bin"
+          export PATH="$UV_TOOL_BIN_DIR:$PATH"
+          echo "${{ runner.temp }}/sshedit-sdist-bin" >> "$GITHUB_PATH"
+          uv tool install --from dist/sshedit-sdist/*.tar.gz sshedit-cli
+          sshedit --help

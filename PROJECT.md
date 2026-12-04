@@ -7,7 +7,7 @@ The Edit Series is a collection of small, independent, local-first utilities for
 ## Current Scope
 
 - PathEdit is the only currently published tool.
-- EnvEdit and HostEdit are implemented as independent workspace packages but are not published.
+- EnvEdit, HostEdit, and SSHEdit are implemented as independent workspace packages but are not published.
 - Remaining package directories are documentation-only plans or explorations; they are not active packages or executable work orders.
 - The repository root coordinates the uv workspace, shared development tools, and project documentation. It is not a distributable product or shared runtime framework.
 

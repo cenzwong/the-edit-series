@@ -9,18 +9,33 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["packages/pathedit", "packages/envedit", "packages/hostedit"]
+members = [
+  "packages/pathedit",
+  "packages/envedit",
+  "packages/hostedit",
+  "packages/sshedit",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]
 
 [tool.pytest.ini_options]
-testpaths = ["packages/pathedit/tests", "packages/envedit/tests", "packages/hostedit/tests"]
+testpaths = [
+  "packages/pathedit/tests",
+  "packages/envedit/tests",
+  "packages/hostedit/tests",
+  "packages/sshedit/tests",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["packages/pathedit/src", "packages/envedit/src", "packages/hostedit/src"]
+src = [
+  "packages/pathedit/src",
+  "packages/envedit/src",
+  "packages/hostedit/src",
+  "packages/sshedit/src",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
