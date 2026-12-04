@@ -17,6 +17,7 @@ from sshedit_cli.store import (
     read_config_snapshot,
     safe_write_config_file,
 )
+from sshedit_cli.terminal import safe_terminal
 from sshedit_cli.tui import Cancelled, edit
 
 DEFAULT_CONFIG_FILE = Path.home() / ".ssh" / "config"
@@ -74,7 +75,7 @@ def _list(document: SSHConfigDocument, search: str | None, as_json: bool) -> int
             line += "  [editable]"
         else:
             line += f"  [read-only: {row['reason']}]"
-        print(line)
+        print(safe_terminal(line))
     return 0
 
 
@@ -85,15 +86,20 @@ def _show(document: SSHConfigDocument, line_number: int) -> int:
     try:
         block = document.stanza(line_number - 1)
     except ValueError as exc:
-        print(str(exc), file=sys.stderr)
+        print(safe_terminal(str(exc)), file=sys.stderr)
         return EXIT_FAILURE
-    sys.stdout.write("".join(line.render() for line in document.lines[block.start : block.end]))
+    sys.stdout.write(
+        safe_terminal(
+            "".join(line.render() for line in document.lines[block.start : block.end]),
+            preserve_newlines=True,
+        )
+    )
     return 0
 
 
 def _confirm(message: str) -> bool:
     try:
-        print(f"{message} [y/N] ", end="", file=sys.stderr, flush=True)
+        print(f"{safe_terminal(message)} [y/N] ", end="", file=sys.stderr, flush=True)
         with open("/dev/tty", encoding="utf-8") as tty:
             return tty.readline().strip().casefold() == "y"
     except (EOFError, KeyboardInterrupt, OSError):
@@ -114,7 +120,7 @@ def _show_preview(path: Path, before: bytes, after: bytes) -> None:
             n=max(len(old_lines), len(new_lines), 1),
         )
     )
-    sys.stderr.writelines(diff)
+    sys.stderr.writelines(safe_terminal(line, preserve_newlines=True) for line in diff)
     if diff and not diff[-1].endswith(("\n", "\r")):
         print(file=sys.stderr)
 
@@ -128,7 +134,10 @@ def _edit(path: Path) -> int:
     try:
         snapshot, document = _load(path)
     except (OSError, ValueError) as exc:
-        print(f"Could not read SSH config {path}: {exc}", file=sys.stderr)
+        print(
+            f"Could not read SSH config {safe_terminal(str(path))}: {safe_terminal(str(exc))}",
+            file=sys.stderr,
+        )
         return EXIT_FAILURE
 
     try:
@@ -140,7 +149,7 @@ def _edit(path: Path) -> int:
         print("Interrupted; SSH config was not changed.", file=sys.stderr)
         return EXIT_CANCELLED
     except curses.error as exc:
-        print(f"Terminal error: {exc}", file=sys.stderr)
+        print(f"Terminal error: {safe_terminal(str(exc))}", file=sys.stderr)
         return EXIT_TERMINAL
 
     proposed = proposed_document.to_bytes()
@@ -154,7 +163,10 @@ def _edit(path: Path) -> int:
     try:
         changed = safe_write_config_file(path, snapshot, proposed)
     except (OSError, ValueError, ConcurrentUpdateError) as exc:
-        print(f"Could not update SSH config {path}: {exc}", file=sys.stderr)
+        print(
+            f"Could not update SSH config {safe_terminal(str(path))}: {safe_terminal(str(exc))}",
+            file=sys.stderr,
+        )
         return EXIT_FAILURE
     print("SSH config updated." if changed else "No changes to save.")
     return 0
@@ -166,14 +178,22 @@ def main(argv: list[str] | None = None) -> int:
         try:
             _, document = _load(DEFAULT_CONFIG_FILE)
         except (OSError, ValueError) as exc:
-            print(f"Could not read SSH config {DEFAULT_CONFIG_FILE}: {exc}", file=sys.stderr)
+            print(
+                f"Could not read SSH config {safe_terminal(str(DEFAULT_CONFIG_FILE))}: "
+                f"{safe_terminal(str(exc))}",
+                file=sys.stderr,
+            )
             return EXIT_FAILURE
         return _list(document, args.search, args.json)
     if args.command == "show":
         try:
             _, document = _load(DEFAULT_CONFIG_FILE)
         except (OSError, ValueError) as exc:
-            print(f"Could not read SSH config {DEFAULT_CONFIG_FILE}: {exc}", file=sys.stderr)
+            print(
+                f"Could not read SSH config {safe_terminal(str(DEFAULT_CONFIG_FILE))}: "
+                f"{safe_terminal(str(exc))}",
+                file=sys.stderr,
+            )
             return EXIT_FAILURE
         return _show(document, args.line)
     return _edit(DEFAULT_CONFIG_FILE)

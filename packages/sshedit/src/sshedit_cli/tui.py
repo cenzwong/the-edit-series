@@ -5,6 +5,7 @@ from __future__ import annotations
 import curses
 
 from sshedit_cli.model import ConfigBlock, ConfigLine, SSHConfigDocument
+from sshedit_cli.terminal import safe_terminal
 
 
 class Cancelled(Exception):
@@ -22,8 +23,9 @@ def _prompt(stdscr, label: str, initial: str = "") -> str | None:
         while True:
             stdscr.move(y, 0)
             stdscr.clrtoeol()
-            stdscr.addnstr(y, 0, label + value, max(1, width - 1))
-            stdscr.move(y, min(width - 2, len(label) + len(value)))
+            shown = safe_terminal(label + value)
+            stdscr.addnstr(y, 0, shown, max(1, width - 1))
+            stdscr.move(y, min(width - 2, len(shown)))
             stdscr.refresh()
             key = stdscr.get_wch()
             if key in ("\n", "\r", curses.KEY_ENTER):
@@ -45,7 +47,7 @@ def _confirm(stdscr, message: str) -> bool:
     y = max(0, height - 2)
     stdscr.move(y, 0)
     stdscr.clrtoeol()
-    stdscr.addnstr(y, 0, f"{message} [y/N]", max(1, width - 1))
+    stdscr.addnstr(y, 0, f"{safe_terminal(message)} [y/N]", max(1, width - 1))
     stdscr.refresh()
     return stdscr.getkey().lower() == "y"
 
@@ -58,15 +60,15 @@ def _block_label(document: SSHConfigDocument, block: ConfigBlock) -> str:
     else:
         label = "Host " + " ".join(block.patterns)
     if block.editable:
-        return f"{block.line_number:04d}  {label}"
-    return f"{block.line_number:04d}  {label}  [read-only]"
+        return safe_terminal(f"{block.line_number:04d}  {label}")
+    return safe_terminal(f"{block.line_number:04d}  {label}  [read-only]")
 
 
 def _directive_label(index: int, line: ConfigLine) -> str:
     value = f"{line.keyword} {line.value}".rstrip()
     if line.normalized_keyword == "include":
         value += "  [protected]"
-    return f"{index + 1:04d}  {value}"
+    return safe_terminal(f"{index + 1:04d}  {value}")
 
 
 def _edit_options(stdscr, document: SSHConfigDocument, header_index: int) -> str:
@@ -84,7 +86,7 @@ def _edit_options(stdscr, document: SSHConfigDocument, header_index: int) -> str
                 return message
             continue
 
-        title = f"SSHEdit · Host {block.alias} · options"
+        title = safe_terminal(f"SSHEdit · Host {block.alias} · options")
         stdscr.addnstr(0, 0, title, width - 1, curses.A_BOLD)
         stdscr.addnstr(1, 0, "─" * (width - 1), width - 1)
         list_top, footer = 2, height - 3
@@ -105,7 +107,7 @@ def _edit_options(stdscr, document: SSHConfigDocument, header_index: int) -> str
         if not rows:
             stdscr.addnstr(list_top, 0, "No options in this Host stanza", width - 1, curses.A_DIM)
         stdscr.addnstr(footer, 0, "─" * (width - 1), width - 1)
-        stdscr.addnstr(height - 1, 0, message, width - 1)
+        stdscr.addnstr(height - 1, 0, safe_terminal(message), width - 1)
         stdscr.refresh()
         key = stdscr.getkey()
 
@@ -210,11 +212,13 @@ def edit(document: SSHConfigDocument) -> SSHConfigDocument:
             stdscr.addnstr(
                 footer + 1,
                 0,
-                f"{len(working.duplicate_aliases())} duplicate exact alias(es)"
-                + (f" · search: {filter_text}" if filter_text else ""),
+                safe_terminal(
+                    f"{len(working.duplicate_aliases())} duplicate exact alias(es)"
+                    + (f" · search: {filter_text}" if filter_text else "")
+                ),
                 width - 1,
             )
-            stdscr.addnstr(height - 1, 0, message, width - 1)
+            stdscr.addnstr(height - 1, 0, safe_terminal(message), width - 1)
             stdscr.refresh()
             key = stdscr.getkey()
 

@@ -35,6 +35,7 @@ In the editor, use `A` to add a Host alias, `E` to manage options in the selecte
 - SSHEdit operates only on `~/.ssh/config`; it does not expose a path override that could target system-wide SSH configuration. It refuses symlinks, non-regular files, files with multiple hard links, read-only files, and concurrent changes. It uses an atomic replacement in the same directory and preserves owner and mode. A newly created config uses mode `0600`.
 - A permission failure is reported without invoking `sudo` or changing privileges. SSHEdit never changes privileges.
 - Runtime dependencies are limited to the Python standard library. Python 3.11 or newer is required.
+- Control characters from config text are escaped when displayed in terminals; edits still preserve the original text unless the selected value is changed.
 
 ## Uninstall
 

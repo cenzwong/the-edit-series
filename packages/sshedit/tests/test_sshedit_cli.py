@@ -3,6 +3,7 @@ import stat
 
 from sshedit_cli import cli
 from sshedit_cli.model import SSHConfigDocument
+from sshedit_cli.terminal import safe_terminal
 
 
 def test_list_json_and_show_include_read_only_sections(tmp_path, monkeypatch, capsys) -> None:
@@ -106,3 +107,36 @@ def test_concurrent_update_after_preview_is_not_overwritten(tmp_path, monkeypatc
     assert cli.main(["edit"]) == cli.EXIT_FAILURE
     assert config.read_bytes() == external
     assert "changed after it was read" in capsys.readouterr().err
+
+
+def test_list_and_show_escape_terminal_controls_without_changing_config(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    config = tmp_path / "config"
+    original = b"Host unsafe\x1b[2J\n  User deploy\n"
+    config.write_bytes(original)
+    monkeypatch.setattr(cli, "DEFAULT_CONFIG_FILE", config)
+
+    assert cli.main(["list"]) == 0
+    listed = capsys.readouterr().out
+    assert "\x1b" not in listed
+    assert r"\x1b[2J" in listed
+
+    assert cli.main(["show", "--line", "1"]) == 0
+    shown = capsys.readouterr().out
+    assert "\x1b" not in shown
+    assert r"\x1b[2J" in shown
+    assert config.read_bytes() == original
+
+
+def test_preview_escapes_terminal_controls_and_terminal_helper_preserves_only_requested_newlines(
+    tmp_path, capsys
+) -> None:
+    path = tmp_path / "config"
+    cli._show_preview(path, b"Host work\n# old\x1b[2J\n", b"Host work\n# new\x1b[2J\n")
+    preview = capsys.readouterr().err
+
+    assert "\x1b" not in preview
+    assert r"\x1b[2J" in preview
+    assert safe_terminal("row\n\t\x1b") == r"row\x0a\t\x1b"
+    assert safe_terminal("row\n\t\x1b", preserve_newlines=True) == "row\n" + r"\t\x1b"
