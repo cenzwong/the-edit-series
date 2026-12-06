@@ -2,7 +2,7 @@
 
 **Your schedules, under your control.**
 
-Part of [The Edit Series](../../README.md). CronEdit is in development and has not been released.
+Part of [The Edit Series](../../README.md). CronEdit is implemented but unpublished.
 
 ## Scope
 

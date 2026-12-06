@@ -2,7 +2,7 @@
 
 **Your shortcuts, under your control.**
 
-Part of [The Edit Series](../../README.md). AliasEdit is in development and has not been released.
+Part of [The Edit Series](../../README.md). AliasEdit is implemented but unpublished.
 
 ## Scope
 

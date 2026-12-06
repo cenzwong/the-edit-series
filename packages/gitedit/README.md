@@ -1,5 +1,7 @@
 # GitEdit
 
+Part of [The Edit Series](../../README.md). GitEdit is implemented but unpublished.
+
 GitEdit is a small, local-first editor for Git's native configuration. It inspects and edits one explicit scope at a time:
 
 - `local` edits the repository's shared `.git/config`.

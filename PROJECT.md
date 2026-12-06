@@ -8,9 +8,9 @@ The Edit Series is a collection of small, independent, local-first utilities for
 
 - PathEdit is the only currently published tool.
 - EnvEdit, HostEdit, and SSHEdit are implemented as independent workspace packages but are not published.
-- AliasEdit is in development as an independent workspace package and is not published.
-- CronEdit is in development as an independent Linux-only workspace package and is not published.
-- GitEdit is in development as an independent cross-platform workspace package and is not published.
+- AliasEdit is implemented as an independent workspace package but is not published.
+- CronEdit is implemented as an independent Linux-only workspace package but is not published.
+- GitEdit is implemented as an independent cross-platform workspace package but is not published.
 - ConfigEdit remains exploratory and documentation-only, not an active package or executable work order.
 - The repository root coordinates the uv workspace, shared development tools, and project documentation. It is not a distributable product or shared runtime framework.
 
