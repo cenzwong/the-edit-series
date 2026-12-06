@@ -36,6 +36,41 @@ def test_parse_shell_listing_preserves_quotes_and_multiline_values() -> None:
     assert rows[5].editable is False
 
 
+def test_parse_zsh_listing_preserves_alias_values_as_literal_data() -> None:
+    value = "printf 'single quote'\necho $(touch /tmp/should-not-run)"
+    listing = b"ALIASEDIT-LIST/1\0" + b"R\0build\0" + value.encode() + b"\0S\0txt\0less\0END\0"
+
+    rows = parse_shell_alias_listing(listing, "zsh")
+
+    assert [(row.name, row.value, row.kind, row.editable) for row in rows] == [
+        ("build", value, "regular", True),
+        ("txt", "less", "suffix", False),
+    ]
+
+
+@pytest.mark.parametrize(
+    "listing",
+    [
+        b"ALIASEDIT-LIST/1\0END",
+        b"ALIASEDIT-LIST/1\0R\0name\0END\0",
+        b"ALIASEDIT-LIST/1\0X\0name\0value\0END\0",
+        b"ALIASEDIT-LIST/1\0R\0\0value\0END\0",
+    ],
+)
+def test_parse_zsh_listing_rejects_malformed_data(listing: bytes) -> None:
+    with pytest.raises(ValueError):
+        parse_shell_alias_listing(listing, "zsh")
+
+
+def test_parse_zsh_listing_marks_duplicate_aliases_read_only() -> None:
+    listing = b"ALIASEDIT-LIST/1\0R\0repeat\0one\0R\0repeat\0two\0END\0"
+
+    rows = parse_shell_alias_listing(listing, "zsh")
+
+    assert [row.value for row in rows] == ["one", "two"]
+    assert all(not row.editable for row in rows)
+
+
 @pytest.mark.parametrize(
     "listing", [b"not an alias listing\n", b"alias missing\n", b"alias a=1\0bad"]
 )

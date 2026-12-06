@@ -14,6 +14,7 @@ from aliasedit_cli.model import parse_shell_alias_listing
 from aliasedit_cli.shell import (
     INTEGRATION_END,
     INTEGRATION_START,
+    _zsh_alias_listing_command,
     default_rc_file,
     shell_function,
     update_integration_block,
@@ -109,7 +110,7 @@ def test_shell_function_lists_and_applies_aliases_as_data(shell: str, tmp_path: 
         "aliasedit list --filter old --scope both --json; "
         "aliasedit edit --scope=session; "
     )
-    command += "builtin alias -p" if shell == "bash" else "builtin alias -L"
+    command += "builtin alias -p" if shell == "bash" else _zsh_alias_listing_command()
     result = subprocess.run(
         [shell_path, "--noprofile", "--norc", "-c", command]
         if shell == "bash"
@@ -134,6 +135,9 @@ def test_shell_function_lists_and_applies_aliases_as_data(shell: str, tmp_path: 
     assert values["old"] == "printf after"
     assert values["created"] == environment["AE_NEW"]
     if shell == "zsh":
+        assert any(
+            row.name == "txt" and row.kind == "suffix" and not row.editable for row in aliases
+        )
         assert any(
             row["name"] == "txt" and row["kind"] == "suffix" and not row["editable"]
             for row in listed

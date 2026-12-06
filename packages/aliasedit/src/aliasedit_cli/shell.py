@@ -32,9 +32,7 @@ def shell_function(shell: str, executable: str, rc_file: str | Path) -> str:
     if shell not in {"bash", "zsh"}:
         raise ValueError("AliasEdit supports Bash and Zsh integration.")
     exe = shlex.quote(str(executable))
-    alias_command = (
-        "builtin alias -p" if shell == "bash" else "builtin alias -L; builtin alias -s -L"
-    )
+    alias_command = "builtin alias -p" if shell == "bash" else _zsh_alias_listing_command()
     shell_setup = "    emulate -L zsh\n    unsetopt monitor\n" if shell == "zsh" else ""
     parser = _zsh_response_parser() if shell == "zsh" else _bash_response_parser()
     fd = "__AE_FD"
@@ -106,6 +104,22 @@ def shell_function(shell: str, executable: str, rc_file: str | Path) -> str:
         "}\n"
         f"{INTEGRATION_END}"
     )
+
+
+def _zsh_alias_listing_command() -> str:
+    """Serialize Zsh alias tables as NUL-delimited literal data."""
+    return r"""builtin zmodload zsh/parameter || exit 4
+builtin print -rN -- 'ALIASEDIT-LIST/1'
+for __AE_NAME in "${(@ok)aliases}"; do
+    builtin print -rN -- 'R' "$__AE_NAME" "${aliases[(e)$__AE_NAME]}"
+done
+for __AE_NAME in "${(@ok)galiases}"; do
+    builtin print -rN -- 'G' "$__AE_NAME" "${galiases[(e)$__AE_NAME]}"
+done
+for __AE_NAME in "${(@ok)saliases}"; do
+    builtin print -rN -- 'S' "$__AE_NAME" "${saliases[(e)$__AE_NAME]}"
+done
+builtin print -rN -- 'END'"""
 
 
 def _bash_response_parser() -> str:

@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 _LINE_ENDING = re.compile(r"\r\n|\n|\r")
 _NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\Z")
+_ZSH_LISTING_HEADER = b"ALIASEDIT-LIST/1"
+_ZSH_LISTING_KINDS = {b"R": "regular", b"G": "global", b"S": "suffix"}
 _ALIAS_START = "# >>> aliasedit managed aliases >>>"
 _ALIAS_END = "# <<< aliasedit managed aliases <<<"
 _MANAGED_ALIAS = re.compile(
@@ -94,12 +96,15 @@ def _definition(name: str, value: str, kind: str, line_index: int | None = None)
 
 
 def parse_shell_alias_listing(data: bytes | str, shell: str) -> list[AliasDefinition]:
-    """Decode output from Bash `alias -p` or Zsh `alias -L` without executing it."""
+    """Decode shell alias data without executing values or parsing Zsh source output."""
     if shell not in {"bash", "zsh"}:
         raise ValueError("AliasEdit supports Bash and Zsh alias listings.")
-    text = data.decode("utf-8", errors="surrogateescape") if isinstance(data, bytes) else data
-    if "\0" in text:
+    raw = data if isinstance(data, bytes) else data.encode("utf-8", errors="surrogateescape")
+    if shell == "zsh" and raw.startswith(_ZSH_LISTING_HEADER + b"\0"):
+        return _parse_zsh_alias_listing(raw)
+    if b"\0" in raw:
         raise ValueError("Shell alias listings cannot contain NUL characters.")
+    text = raw.decode("utf-8", errors="surrogateescape")
     lexer = shlex.shlex(text, posix=True)
     lexer.whitespace_split = True
     lexer.commenters = ""
@@ -123,6 +128,34 @@ def parse_shell_alias_listing(data: bytes | str, shell: str) -> list[AliasDefini
         if not separator:
             raise ValueError("The shell returned an incomplete alias definition.")
         rows.append(_definition(name, value, kind))
+    return _mark_duplicates(rows)
+
+
+def _parse_zsh_alias_listing(data: bytes) -> list[AliasDefinition]:
+    if not data.endswith(b"\0"):
+        raise ValueError("The Zsh alias listing is incomplete.")
+    fields = data[:-1].split(b"\0")
+    if not fields or fields[0] != _ZSH_LISTING_HEADER:
+        raise ValueError("The Zsh alias listing has an unsupported protocol header.")
+    records = fields[1:]
+    if not records or records[-1] != b"END":
+        raise ValueError("The Zsh alias listing has no complete end record.")
+    records = records[:-1]
+    if len(records) % 3:
+        raise ValueError("The Zsh alias listing contains an incomplete alias record.")
+    rows: list[AliasDefinition] = []
+    for index in range(0, len(records), 3):
+        kind = _ZSH_LISTING_KINDS.get(records[index])
+        name = records[index + 1]
+        if kind is None or not name:
+            raise ValueError("The Zsh alias listing contains an invalid alias record.")
+        rows.append(
+            _definition(
+                name.decode("utf-8", errors="surrogateescape"),
+                records[index + 2].decode("utf-8", errors="surrogateescape"),
+                kind,
+            )
+        )
     return _mark_duplicates(rows)
 
 
