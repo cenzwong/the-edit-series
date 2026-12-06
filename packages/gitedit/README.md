@@ -14,6 +14,8 @@ gitedit list --scope local --json
 
 GitEdit supports Linux and macOS, Python 3.11+, and the Git executable. It has no Python runtime dependencies. GitEdit follows the global file Git selects in the current environment; an explicit `GIT_CONFIG_GLOBAL` selects the global target.
 
+The distribution is `gitedit-cli`, the Python import package is `gitedit_cli`, and the command is `gitedit`. PyPI returned HTTP 404 for `gitedit-cli` on 2026-12-06; `gitedit_cli` was not installed locally and `gitedit` was not on `PATH`. Recheck the names before release.
+
 ## Editing behavior
 
 GitEdit uses Git itself to parse and update config files. It shows effective settings and their origins, then permits changes only to unique, single-line settings written directly in the selected target file. Included settings, duplicate or multivalue settings, include directives, and values containing control characters are read-only. Git values are literal data: GitEdit does not run shell commands, aliases, helpers, editors, or hooks.
@@ -30,6 +32,18 @@ gitedit edit --scope {local,global}
 ```
 
 Run `gitedit --help` for command help. GitEdit does not publish packages or alter Git's publisher settings.
+
+## Uninstall
+
+Remove the installed command with its installer:
+
+```bash
+uv tool uninstall gitedit-cli
+# or
+pipx uninstall gitedit-cli
+```
+
+Uninstalling GitEdit does not revert saved Git config changes.
 
 ## Development
 
